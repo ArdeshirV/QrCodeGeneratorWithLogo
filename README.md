@@ -4,7 +4,8 @@ Provides a QR code generator that enables you to embed a predefined or custom lo
 ![QR Code Generator with Logo photo](https://raw.githubusercontent.com/ArdeshirV/QrCodeGeneratorWithLogo/main/QrCodeGeneratorWithLogo/img/OuP.jpg)<br/>
 
 
-### I truly appreciate and thank you for any donation you can give to my project
+
+## I truly appreciate and thank you for any donation you can give to my project
 ![Bitcoin: 1GtjrxH6t8om8KwHAHKpcG5SAwVSsm4PEi](https://raw.githubusercontent.com/ArdeshirV/resources/master/Wallets/Donation/QR/Bitcoin%201GtjrxH6t8om8KwHAHKpcG5SAwVSsm4PEi.png)<br/>Bitcoin: 1GtjrxH6t8om8KwHAHKpcG5SAwVSsm4PEi
 
 

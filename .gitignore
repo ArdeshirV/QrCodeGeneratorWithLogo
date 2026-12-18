@@ -55,3 +55,6 @@ dkms.conf
 # Build output
 bin/
 obj/
+
+# Bundle ZXing decoder with the app
+!QrCodeGeneratorWithLogo/lib/zxing.dll

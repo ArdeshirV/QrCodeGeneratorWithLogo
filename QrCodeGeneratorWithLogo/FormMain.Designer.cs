@@ -45,14 +45,15 @@
         	this.CheckBoxEnableShadow = new System.Windows.Forms.CheckBox();
         	this.CheckBoxEnableLogo = new System.Windows.Forms.CheckBox();
         	this.ButtonBrowseLogo = new System.Windows.Forms.Button();
-        	this.TextBoxCustom = new System.Windows.Forms.TextBox();
+        	this.TextBoxCustom = new ContextTextBox();
         	this.ComboBoxDefault = new ArdeshirV.Forms.ComboBoxImage();
         	this.RadioButtonCustom = new System.Windows.Forms.RadioButton();
         	this.RadioButtonDefault = new System.Windows.Forms.RadioButton();
-        	this.TextBoxInput = new System.Windows.Forms.TextBox();
+        	this.TextBoxInput = new ContextTextBox();
         	this.ButtonSave = new System.Windows.Forms.Button();
         	this.ButtonExit = new System.Windows.Forms.Button();
         	this.ButtonAbout = new System.Windows.Forms.Button();
+        	this.ButtonBrowseQr = new System.Windows.Forms.Button();
         	((System.ComponentModel.ISupportInitialize)(this.PictureBoxOutput)).BeginInit();
         	this.GroupBoxLogo.SuspendLayout();
         	this.GroupBoxBackground.SuspendLayout();
@@ -70,6 +71,17 @@
         	this.PictureBoxOutput.TabIndex = 0;
         	this.PictureBoxOutput.TabStop = false;
         	// 
+        	// ButtonBrowseQr
+        	// 
+        	this.ButtonBrowseQr.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+        	this.ButtonBrowseQr.Location = new System.Drawing.Point(292, 116);
+        	this.ButtonBrowseQr.Name = "ButtonBrowseQr";
+        	this.ButtonBrowseQr.Size = new System.Drawing.Size(100, 22);
+        	this.ButtonBrowseQr.TabIndex = 1;
+        	this.ButtonBrowseQr.Text = "&Browse...";
+        	this.ButtonBrowseQr.UseVisualStyleBackColor = true;
+        	this.ButtonBrowseQr.Click += new System.EventHandler(this.ButtonBrowseQr_Click);
+        	// 
         	// GroupBoxLogo
         	// 
         	this.GroupBoxLogo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
@@ -82,7 +94,7 @@
         	this.GroupBoxLogo.Controls.Add(this.ComboBoxDefault);
         	this.GroupBoxLogo.Controls.Add(this.RadioButtonCustom);
         	this.GroupBoxLogo.Controls.Add(this.RadioButtonDefault);
-        	this.GroupBoxLogo.Location = new System.Drawing.Point(12, 119);
+        	this.GroupBoxLogo.Location = new System.Drawing.Point(12, 145);
         	this.GroupBoxLogo.Name = "GroupBoxLogo";
         	this.GroupBoxLogo.Size = new System.Drawing.Size(380, 219);
         	this.GroupBoxLogo.TabIndex = 3;
@@ -289,7 +301,7 @@
         	this.TextBoxInput.Multiline = true;
         	this.TextBoxInput.Name = "TextBoxInput";
         	this.TextBoxInput.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-        	this.TextBoxInput.Size = new System.Drawing.Size(274, 100);
+        	this.TextBoxInput.Size = new System.Drawing.Size(274, 126);
         	this.TextBoxInput.TabIndex = 2;
         	this.TextBoxInput.TextChanged += new System.EventHandler(this.TextBoxInput_TextChanged);
         	// 
@@ -299,7 +311,7 @@
 			| System.Windows.Forms.AnchorStyles.Right)));
         	this.ButtonSave.Enabled = false;
         	this.ButtonSave.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-        	this.ButtonSave.Location = new System.Drawing.Point(12, 343);
+        	this.ButtonSave.Location = new System.Drawing.Point(12, 369);
         	this.ButtonSave.Name = "ButtonSave";
         	this.ButtonSave.Size = new System.Drawing.Size(263, 26);
         	this.ButtonSave.TabIndex = 4;
@@ -311,7 +323,7 @@
         	// 
         	this.ButtonExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
         	this.ButtonExit.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-        	this.ButtonExit.Location = new System.Drawing.Point(342, 343);
+        	this.ButtonExit.Location = new System.Drawing.Point(342, 369);
         	this.ButtonExit.Name = "ButtonExit";
         	this.ButtonExit.Size = new System.Drawing.Size(50, 26);
         	this.ButtonExit.TabIndex = 7;
@@ -322,7 +334,7 @@
         	// ButtonAbout
         	// 
         	this.ButtonAbout.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-        	this.ButtonAbout.Location = new System.Drawing.Point(281, 343);
+        	this.ButtonAbout.Location = new System.Drawing.Point(281, 369);
         	this.ButtonAbout.Name = "ButtonAbout";
         	this.ButtonAbout.Size = new System.Drawing.Size(55, 26);
         	this.ButtonAbout.TabIndex = 6;
@@ -335,13 +347,14 @@
         	this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
         	this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
         	this.CancelButton = this.ButtonExit;
-        	this.ClientSize = new System.Drawing.Size(404, 381);
+        	this.ClientSize = new System.Drawing.Size(404, 384);
         	this.Controls.Add(this.ButtonAbout);
         	this.Controls.Add(this.ButtonExit);
         	this.Controls.Add(this.ButtonSave);
         	this.Controls.Add(this.TextBoxInput);
         	this.Controls.Add(this.GroupBoxLogo);
         	this.Controls.Add(this.PictureBoxOutput);
+        	this.Controls.Add(this.ButtonBrowseQr);
         	this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
         	this.MaximizeBox = false;
         	this.MinimumSize = new System.Drawing.Size(320, 420);
@@ -369,8 +382,8 @@
         private System.Windows.Forms.RadioButton RadioButtonCustom;
         private System.Windows.Forms.RadioButton RadioButtonDefault;
         private System.Windows.Forms.Button ButtonBrowseLogo;
-        private System.Windows.Forms.TextBox TextBoxCustom;
-        private System.Windows.Forms.TextBox TextBoxInput;
+        private ContextTextBox TextBoxCustom;
+        private ContextTextBox TextBoxInput;
         private System.Windows.Forms.Button ButtonSave;
         private System.Windows.Forms.Button ButtonExit;
         private System.Windows.Forms.Button ButtonAbout;
@@ -385,6 +398,7 @@
         private System.Windows.Forms.Label LabelShadowShapeLabel;
         private System.Windows.Forms.Label LabelShadowBlendPercent;
         private System.Windows.Forms.Label LabelShadowBlend;
+        private System.Windows.Forms.Button ButtonBrowseQr;
     }
 }
 

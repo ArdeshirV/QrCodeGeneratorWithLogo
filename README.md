@@ -13,6 +13,8 @@ A lightweight Windows desktop application for generating QR codes that stand out
 - **Fading shadow control** — pick a circle or square shadow, choose its colour, and adjust the blend percentage.
 - **High-quality output** — save a large, crisp PNG with the logo cleanly integrated into the QR code.
 - **Live preview** — the QR preview updates as you type or change logo settings.
+- **Read QR from image** — use the **Browse…** button below the preview to decode QR codes from an image file and load the result into the text box.
+- **Context menu** — right-click either text box for Cut, Copy, Paste, and Select All actions.
 - **Settings persistence** — remembers your window position, input text, and appearance choices.
 - **Cross-platform compatibility** — runs on Windows and works with Linux via [Mono](https://www.mono-project.com/).
 
@@ -28,15 +30,17 @@ Each release package contains:
 | `QrCodeGeneratorWithLogo.exe.config` | Default application settings |
 | `ArdeshirV.Forms.dll` | Shared form controls and resources |
 | `ArdeshirV.Tools.QrCode.dll` | QR encoding library |
+| `zxing.dll` | QR image decoding library |
 
 Extract the archive and run `QrCodeGeneratorWithLogo.exe`.
 
 ## 🖱️ Usage
 
 1. Type or paste the text or URL you want to encode.
-2. Choose a **default** logo or select **Custom** to browse for your own image.
-3. Enable or disable the logo shadow and adjust its shape, colour, and opacity.
-4. Click **Save As Image…** to export the final QR code as a PNG file.
+2. To read a QR code from an image, click **Browse…** below the preview and select an image file. The decoded text is loaded into the input box.
+3. Choose a **default** logo or select **Custom** to browse for your own image.
+4. Enable or disable the logo shadow and adjust its shape, colour, and opacity.
+5. Click **Save As Image…** to export the final QR code as a PNG file.
 
 ## 🎨 Logo & Shadow Options
 
@@ -71,11 +75,12 @@ Open `QrCodeGeneratorWithLogo.sln` in Visual Studio, select **Release**, and bui
 
 ```text
 QrCodeGeneratorWithLogo/
-├── FormMain.cs              # Main window logic and event handlers
+├── FormMain.cs              # Main window logic, context menu, and QR image decoding
 ├── FormMain.Designer.cs     # WinForms designer layout
 ├── QrCodeData.cs            # QR encoding, logo rendering, caching, and export
 ├── Program.cs               # Application entry point
 ├── Properties/              # Assembly metadata, resources, and settings
+├── lib/                     # Bundled ZXing.Net decoder
 └── img/                     # Screenshots and logo assets
 ```
 

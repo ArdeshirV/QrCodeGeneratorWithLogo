@@ -5,7 +5,7 @@
   </Profiles>
   <Settings>
     <Setting Name="FormMainHeight" Type="System.Int32" Scope="User" Roaming="false">
-      <Value Profile="(Default)">420</Value>
+      <Value Profile="(Default)">396</Value>
     </Setting>
     <Setting Name="FormMainLocation" Type="System.Drawing.Point" Scope="User" Roaming="false">
       <Value Profile="(Default)">0, 0</Value>

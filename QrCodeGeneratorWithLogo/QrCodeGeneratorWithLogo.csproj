@@ -40,6 +40,10 @@
     <Reference Include="ArdeshirV.Tools.QrCode">
       <HintPath>..\..\..\..\0Library\ArdeshirV.Tools.QrCode.dll</HintPath>
     </Reference>
+    <Reference Include="zxing">
+      <HintPath>lib\zxing.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />

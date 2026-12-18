@@ -5,7 +5,9 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Drawing;
+using ZXing;
 using ArdeshirV.Forms;
 using System.Windows.Forms;
 using ArdeshirV.Applications.QrCodeGeneratorWithLogo.Properties;
@@ -71,6 +73,48 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
 			}
         	ResumeLayout();
 		}
+        //-------------------------------------------------------------------------------
+        private void ButtonBrowseQr_Click(object sender, EventArgs e)
+        {
+        	using(var open = new OpenFileDialog()) {
+        		open.Filter = "Images (*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.jfif)" +
+        			"|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.jfif";
+        		open.Title = "Open Image Containing QR Code";
+        		bool back = MoveFormWithMouse;
+        		MoveFormWithMouse = false;
+        		try {
+        			if(open.ShowDialog(this) != DialogResult.OK)
+        				return;
+        			string decoded;
+        			using(Stream stream = File.OpenRead(open.FileName))
+        			using(var bitmap = new Bitmap(stream)) {
+        				var reader = new BarcodeReader {
+        					AutoRotate = true,
+        					Options = {
+        						TryHarder = true,
+        						TryInverted = true,
+        						PossibleFormats = new[] { BarcodeFormat.QR_CODE }
+        					}
+        				};
+        				Result[] results = reader.DecodeMultiple(bitmap)
+        					?? new[] { reader.Decode(bitmap) }.Where(r => r != null).ToArray();
+        				decoded = string.Join(Environment.NewLine,
+        					results.Select(r => r.Text).Where(t => t != null).Distinct());
+        			}
+        			if(decoded.Length == 0) {
+        				Warning("No QR code was found in the selected image.");
+        				return;
+        			}
+        			if(decoded.Length > intMaxTextLength)
+        				decoded = decoded.Substring(0, intMaxTextLength);
+        			TextBoxInput.Text = decoded;
+        		} catch(Exception exp) {
+        			HandleException(exp);
+        		} finally {
+        			MoveFormWithMouse = back;
+        		}
+        	}
+        }
         //-------------------------------------------------------------------------------
         private void TextBoxInput_TextChanged(object sender, EventArgs e)
         {
@@ -424,5 +468,77 @@ Download Reference: https://freeicons.io/user-interface-icons-7/qr-code-icon-372
                              MessageBoxIcon.Warning);
         }
         #endregion Utility Methods
+    }
+
+    internal sealed class ContextTextBox : TextBox
+    {
+        private const int WM_CONTEXTMENU = 0x007B;
+        private static Form activeMenu;
+
+        protected override void WndProc(ref Message m)
+        {
+            if(m.Msg == WM_CONTEXTMENU) {
+                Focus();
+                ShowMenu(Cursor.Position);
+                return;
+            }
+            base.WndProc(ref m);
+        }
+
+        private void ShowMenu(Point location)
+        {
+            if(activeMenu != null && !activeMenu.IsDisposed)
+                activeMenu.Close();
+            var menu = new Form {
+                FormBorderStyle = FormBorderStyle.None,
+                StartPosition = FormStartPosition.Manual,
+                ShowInTaskbar = false,
+                TopMost = true,
+                Size = new Size(124, 0),
+                MinimumSize = new Size(124, 0),
+                MaximumSize = new Size(124, 1000),
+                Location = location
+            };
+            var panel = new FlowLayoutPanel {
+                FlowDirection = FlowDirection.TopDown,
+                AutoSize = false,
+                WrapContents = false,
+                Dock = DockStyle.Fill,
+                Padding = new Padding(1)
+            };
+            menu.Controls.Add(panel);
+            AddItem(panel, menu, "Cut", !ReadOnly && SelectionLength > 0, Cut);
+            AddItem(panel, menu, "Copy", SelectionLength > 0, Copy);
+            AddItem(panel, menu, "Paste", !ReadOnly && Clipboard.ContainsText(), Paste);
+            panel.Controls.Add(new Panel { Height = 1, Width = 118, BackColor = SystemColors.ControlDark });
+            AddItem(panel, menu, "Select All", TextLength > 0, SelectAll);
+            menu.ClientSize = new Size(124, 126);
+            menu.Size = new Size(124, 126);
+            menu.KeyDown += delegate(object sender, KeyEventArgs e) {
+                if(e.KeyCode == Keys.Escape)
+                    menu.Close();
+            };
+            menu.FormClosed += delegate {
+                if(activeMenu == menu)
+                    activeMenu = null;
+            };
+            menu.Shown += delegate { menu.Activate(); };
+            activeMenu = menu;
+            menu.Show();
+        }
+
+        private void AddItem(FlowLayoutPanel panel, Form menu, string text, bool enabled, Action action)
+        {
+            var button = new Button {
+                Text = text,
+                Enabled = enabled,
+                Width = 118,
+                Height = 24,
+                FlatStyle = FlatStyle.Flat,
+                TabStop = false
+            };
+            button.Click += delegate { menu.Close(); action(); Focus(); };
+            panel.Controls.Add(button);
+        }
     }
 }

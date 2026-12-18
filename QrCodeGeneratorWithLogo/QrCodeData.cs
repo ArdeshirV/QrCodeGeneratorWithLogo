@@ -39,6 +39,11 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         private string stringDefaultLogo;
         private int intShadowBlendPercent;
         private string stringCustomLogoPath;
+        private QrCode qrCode;
+        private string qrCodeText;
+        private Bitmap qrBitmap;
+        private string qrBitmapText;
+        private int qrBitmapScale;
 
         #endregion
         //-------------------------------------------------------------------------------
@@ -53,16 +58,16 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public QrCodeData(Size sizeCanvas)
         {
             InitData();
-   		 	sizeImage = sizeCanvas;
+            sizeImage = sizeCanvas;
         }
         #endregion
         //-------------------------------------------------------------------------------
         #region Utility Methods
         private void InitData()
         {
-        	intScale = 4;
-        	intBorder = 1;
-        	boolAliveLayout = true;
+            intScale = 4;
+            intBorder = 1;
+            boolAliveLayout = true;
             boolDefaultLogo = true;
             boolEnabledLogo = true;
             boolEnabledShadow = true;
@@ -70,116 +75,135 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
             intShadowBlendPercent = 80;
             stringDefaultLogo = "Bitcoin";
             colorShadowColor = Color.White;
-        	sizeImage = new Size(100, 100);
+            sizeImage = new Size(100, 100);
             shadowShape = ShadowShape.Circle;
             stringCustomLogoPath = string.Empty;
         }
         //-------------------------------------------------------------------------------
         public void Update()
         {
-        	if(boolAliveLayout)
-        		UpdateImageTrigger.Invoke(this.Image);
+            if(!boolAliveLayout)
+                return;
+            UpdateImage handler = UpdateImageTrigger;
+            if(handler != null)
+                handler(Image);
         }
         //-------------------------------------------------------------------------------
         public void SuspendLayout()
         {
-        	boolAliveLayout = false;
+            boolAliveLayout = false;
         }
         //-------------------------------------------------------------------------------
         public void ResumeLayout()
         {
-        	boolAliveLayout = true;
-        	Update();
+            boolAliveLayout = true;
+            Update();
         }
         //-------------------------------------------------------------------------------
         public void SaveImage(string stringFileName)
         {
-        	Size sizeBack = sizeImage;
-        	int intScaleBack = intScale;
+            Size sizeBack = sizeImage;
+            int intScaleBack = intScale;
 
-        	try {
-        		intScale = 9;
-	        	QrCode qr = GetQrCode();
-	        	if(qr != null) {
-		        	int intImageSize = qr.Size * intScale;
-		        	sizeImage = new Size(intImageSize, intImageSize);
-		        	DrawQrCode(qr).Save(stringFileName, ImageFormat.Png);
-	        	} else
-	        		throw new ApplicationException("The input text is too long.");
-        	} finally {
-	        	sizeImage = sizeBack;
-	        	intScale = intScaleBack;
-        	}
+            try {
+                intScale = 9;
+                QrCode qr = GetQrCode();
+                int intImageSize = qr.Size * intScale;
+                sizeImage = new Size(intImageSize, intImageSize);
+                using(Image image = DrawQrCode(qr))
+                    image.Save(stringFileName, ImageFormat.Png);
+            } finally {
+                sizeImage = sizeBack;
+                intScale = intScaleBack;
+            }
         }
         //-------------------------------------------------------------------------------
         private QrCode GetQrCode()
         {
-        	try {
-        		return QrCode.EncodeText(stringText, QrCode.Ecc.High);
-        	} catch {
-        		throw new ApplicationException("The input text is too long.");
-        	}
+            if(qrCode != null && qrCodeText == stringText)
+                return qrCode;
+            try {
+                qrCode = QrCode.EncodeText(stringText, QrCode.Ecc.High);
+                qrCodeText = stringText;
+                return qrCode;
+            } catch {
+                throw new ApplicationException("The input text is too long.");
+            }
+        }
+        //-------------------------------------------------------------------------------
+        private Bitmap GetQrBitmap(QrCode qr)
+        {
+            if(qrBitmap != null && qrBitmapText == stringText &&
+               qrBitmapScale == intScale)
+                return qrBitmap;
+            if(qrBitmap != null)
+                qrBitmap.Dispose();
+            qrBitmap = qr.ToBitmap(intScale, intBorder);
+            qrBitmapText = stringText;
+            qrBitmapScale = intScale;
+            return qrBitmap;
         }
         //-------------------------------------------------------------------------------
         private Image DrawQrCode(QrCode qr)
         {
-        	if(qr == null) return null;
-        	Image code = qr.ToBitmap(intScale, intBorder);
-        	Image canvas = new Bitmap(sizeImage.Width, sizeImage.Height);
-    		Graphics g = Graphics.FromImage(canvas);
-			g.SmoothingMode = SmoothingMode.AntiAlias;
-			g.DrawImage(code, 0, 0, sizeImage.Width, sizeImage.Height);
-        	
-    		if(boolEnabledLogo) {
-	        	const int Divider = 3, marj = 1;
-	        	int pbWidth = sizeImage.Width, wDiv5 = pbWidth / Divider;
-	        	int pbHeight = sizeImage.Height, hDiv5 = pbHeight / Divider;
-	        	int x1 = wDiv5 * marj, y1 = hDiv5 * marj;
-        		
-        		if(boolEnabledShadow) {
-		        	int intPercent = (int)(intShadowBlendPercent * 255 / 100);
-		        	Brush brush = new SolidBrush(
-		        		Color.FromArgb(intPercent, colorShadowColor));
-        			switch(shadowShape) {
-        				case ShadowShape.Circle:
-        					g.FillEllipse(brush, x1, y1, hDiv5, hDiv5);
-        					break;
-        				case ShadowShape.Square:
-        					g.FillRectangle(brush, x1, y1, hDiv5, hDiv5);
-        					break;
-        				default:
-        					throw new Exception(string.Format(
-        						"Drawing the \"{0}\" is not implemented in QeCodeData.Image.get",
-        						shadowShape.ToString()));
-        			}
-        			brush.Dispose();
-        		}
-        		
-    			if(boolDefaultLogo) {  // Draw by one of predefined logos
-    				try {
-	        			// Message(stringDefaultLogo);  // Code test
-    					Image logo = GlobalResouces.CurrencyLogos.
-    						GetItemByName(stringDefaultLogo);
-        				g.DrawImage(logo, x1, y1, hDiv5, hDiv5);
-    				} catch(Exception exp) {
-    					throw new FileLoadException(string.Format(
-    						"\"{0}\" not found in GlobalResouces.CurrencyLogos.Items",
-    						stringDefaultLogo), exp);
-    				}
-    			} else {  // Draw by custom logo
-    				if(File.Exists(stringCustomLogoPath)) {
-    					Image logo = Image.FromFile(stringCustomLogoPath);
-    					g.DrawImage(logo, x1, y1, hDiv5, hDiv5);
-	        		} else if(stringCustomLogoPath != string.Empty) {
-	        			// Throw error only if file is set but not exists
-	        			// Empty means not set
-	        			throw new FileNotFoundException(string.Format(
-	        				"The image file \"{0}\" not found.",
-	        				stringCustomLogoPath));
-	        		}
-	        	}
-			}
-	        return canvas;
+            if(qr == null) return null;
+            Bitmap code = GetQrBitmap(qr);
+            var canvas = new Bitmap(sizeImage.Width, sizeImage.Height);
+            try {
+                using(Graphics g = Graphics.FromImage(canvas)) {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.DrawImage(code, 0, 0, sizeImage.Width, sizeImage.Height);
+
+                    if(boolEnabledLogo) {
+                        int x = sizeImage.Width / 3;
+                        int y = sizeImage.Height / 3;
+                        int side = Math.Min(x, y);
+
+                        if(boolEnabledShadow) {
+                            int alpha = intShadowBlendPercent * 255 / 100;
+                            using(Brush brush = new SolidBrush(
+                                Color.FromArgb(alpha, colorShadowColor))) {
+                                switch(shadowShape) {
+                                    case ShadowShape.Circle:
+                                        g.FillEllipse(brush, x, y, side, side);
+                                        break;
+                                    case ShadowShape.Square:
+                                        g.FillRectangle(brush, x, y, side, side);
+                                        break;
+                                    default:
+                                        throw new Exception(string.Format(
+                                            "Drawing the \"{0}\" is not implemented in QrCodeData.DrawQrCode",
+                                            shadowShape.ToString()));
+                                }
+                            }
+                        }
+
+                        if(boolDefaultLogo) {
+                            try {
+                                Image logo = GlobalResouces.CurrencyLogos.
+                                    GetItemByName(stringDefaultLogo);
+                                g.DrawImage(logo, x, y, side, side);
+                            } catch(Exception exp) {
+                                throw new FileLoadException(string.Format(
+                                    "\"{0}\" not found in GlobalResouces.CurrencyLogos.Items",
+                                    stringDefaultLogo), exp);
+                            }
+                        } else if(stringCustomLogoPath.Length > 0) {
+                            if(!File.Exists(stringCustomLogoPath))
+                                throw new FileNotFoundException(string.Format(
+                                    "The image file \"{0}\" not found.",
+                                    stringCustomLogoPath));
+                            using(Stream stream = File.OpenRead(stringCustomLogoPath))
+                            using(Image logo = Image.FromStream(stream))
+                                g.DrawImage(logo, x, y, side, side);
+                        }
+                    }
+                }
+                return canvas;
+            } catch {
+                canvas.Dispose();
+                throw;
+            }
         }
         #endregion
         //-------------------------------------------------------------------------------
@@ -187,20 +211,14 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public Image Image
         {
             get {
-            	return DrawQrCode(GetQrCode());
+                return DrawQrCode(GetQrCode());
             }
-        }
-        //-------------------------------------------------------------------------------
-        public string SVG
-        {
-        	get {
-        		return GetQrCode().ToSvgString(intBorder);
-        	}
         }
         //-------------------------------------------------------------------------------
         public string Text
         {
             set {
+                if(stringText == value) return;
                 stringText = value;
                 Update();
             }
@@ -212,6 +230,7 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public bool DefaultLogoEnabled
         {
             set {
+                if(boolDefaultLogo == value) return;
                 boolDefaultLogo = value;
                 Update();
             }
@@ -223,6 +242,7 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public bool EnabledLogo
         {
             set {
+                if(boolEnabledLogo == value) return;
                 boolEnabledLogo = value;
                 Update();
             }
@@ -234,7 +254,8 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public string CustomLogo
         {
             set {
-                stringCustomLogoPath = value;
+                if(stringCustomLogoPath == value) return;
+                stringCustomLogoPath = value ?? string.Empty;
                 Update();
             }
             get {
@@ -245,6 +266,7 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public Color ShadowColor
         {
             set {
+                if(colorShadowColor == value) return;
                 colorShadowColor = value;
                 Update();
             }
@@ -256,6 +278,7 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public int ShadowBlendPercent
         {
             set {
+                if(intShadowBlendPercent == value) return;
                 intShadowBlendPercent = value;
                 Update();
             }
@@ -267,6 +290,7 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public ShadowShape ShadowShape
         {
             set {
+                if(shadowShape == value) return;
                 shadowShape = value;
                 Update();
             }
@@ -278,6 +302,7 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         public bool EnabledShadow
         {
             set {
+                if(boolEnabledShadow == value) return;
                 boolEnabledShadow = value;
                 Update();
             }
@@ -288,26 +313,26 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         //-------------------------------------------------------------------------------
         public Size OutputSize
         {
-        	get {
-        		return sizeImage;
-        	}
-        	set {
-        		sizeImage = value;
-        		Update();
-        	}
+            get {
+                return sizeImage;
+            }
+            set {
+                if(sizeImage == value) return;
+                sizeImage = value;
+                Update();
+            }
         }
         //-------------------------------------------------------------------------------
         public string DefaultLogo
         {
             set {
-            	if(GlobalResouces.CurrencyLogos.Contains(value)) {
-                	stringDefaultLogo = value;
-                	Update();
-            	} else {
-            		throw new Exception(string.Format("The \"{0}\" not found in Gl" +
-                    	"obalResouces.CurrencyLogos. Error happend i" +
-                    	"n QrCodeData.DefaultLogo.set.", value));
-            	}
+                if(!GlobalResouces.CurrencyLogos.Contains(value))
+                    throw new Exception(string.Format(
+                        "The \"{0}\" not found in GlobalResouces.CurrencyLogos. " +
+                        "Error happened in QrCodeData.DefaultLogo.set.", value));
+                if(stringDefaultLogo == value) return;
+                stringDefaultLogo = value;
+                Update();
             }
             get {
                 return stringDefaultLogo;

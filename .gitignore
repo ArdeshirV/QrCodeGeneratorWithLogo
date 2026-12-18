@@ -51,3 +51,7 @@ Mkfile.old
 dkms.conf
 
 .vs/*
+
+# Build output
+bin/
+obj/

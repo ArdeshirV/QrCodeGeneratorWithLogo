@@ -35,7 +35,6 @@
         	this.GroupBoxLogo = new System.Windows.Forms.GroupBox();
         	this.GroupBoxBackground = new System.Windows.Forms.GroupBox();
         	this.LabelShadowColor = new System.Windows.Forms.Label();
-        	this.LabelDevilIsHere = new System.Windows.Forms.Label();
         	this.LabelShadowBlend = new System.Windows.Forms.Label();
         	this.ComboBoxShadowShape = new System.Windows.Forms.ComboBox();
         	this.LabelShadowShapeLabel = new System.Windows.Forms.Label();
@@ -95,7 +94,6 @@
         	this.GroupBoxBackground.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
 			| System.Windows.Forms.AnchorStyles.Right)));
         	this.GroupBoxBackground.Controls.Add(this.LabelShadowColor);
-        	this.GroupBoxBackground.Controls.Add(this.LabelDevilIsHere);
         	this.GroupBoxBackground.Controls.Add(this.LabelShadowBlend);
         	this.GroupBoxBackground.Controls.Add(this.ComboBoxShadowShape);
         	this.GroupBoxBackground.Controls.Add(this.LabelShadowShapeLabel);
@@ -122,17 +120,6 @@
         	this.LabelShadowColor.TabIndex = 2;
         	this.LabelShadowColor.Text = "     ";
         	this.LabelShadowColor.Click += new System.EventHandler(this.LabelShadowColor_Click);
-        	// 
-        	// LabelDevilIsHere
-        	// 
-        	this.LabelDevilIsHere.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-			| System.Windows.Forms.AnchorStyles.Right)));
-        	this.LabelDevilIsHere.Location = new System.Drawing.Point(63, 103);
-        	this.LabelDevilIsHere.Name = "LabelDevilIsHere";
-        	this.LabelDevilIsHere.Size = new System.Drawing.Size(278, 23);
-        	this.LabelDevilIsHere.TabIndex = 9;
-        	this.LabelDevilIsHere.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-        	// 
         	// LabelShadowBlend
         	// 
         	this.LabelShadowBlend.AutoSize = true;
@@ -398,7 +385,6 @@
         private System.Windows.Forms.Label LabelShadowShapeLabel;
         private System.Windows.Forms.Label LabelShadowBlendPercent;
         private System.Windows.Forms.Label LabelShadowBlend;
-        private System.Windows.Forms.Label LabelDevilIsHere;
     }
 }
 

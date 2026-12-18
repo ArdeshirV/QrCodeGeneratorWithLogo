@@ -48,9 +48,10 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
             qr.SuspendLayout();
             LoadSettings();
             if(qr.CustomLogo != string.Empty && !File.Exists(qr.CustomLogo)) {
-            	qr.CustomLogo = TextBoxInput.Text = string.Empty;
-            	FormMessage.Show(this, Text, string.Format(
-            		"The image file \"{0}\" not found.", qr.CustomLogo),
+                string missing = qr.CustomLogo;
+            	qr.CustomLogo = string.Empty;
+            	FormMessage.Show(this, string.Format(
+            		"The image file \"{0}\" not found.", missing), Text,
             		MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             UpdateComboBoxDefaultValues();
@@ -59,7 +60,8 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
 			try {
 				qr.ResumeLayout();
 			} catch(FileNotFoundException exp) {
-				qr.CustomLogo = TextBoxInput.Text = string.Empty;
+				qr.CustomLogo = string.Empty;
+				TextBoxCustom.Text = string.Empty;
 				qr.ResumeLayout();
 				HandleException(exp);
 			} finally {
@@ -69,16 +71,6 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
 			}
         	ResumeLayout();
 		}
-        //-------------------------------------------------------------------------------
-        private void ButtonPaste_Click(object sender, EventArgs e)
-        {
-        	string stringClipboard = Clipboard.GetText();
-        	int intBack = TextBoxInput.SelectionStart;
-        	TextBoxInput.Text = TextBoxInput.Text.Insert(
-        		TextBoxInput.SelectionStart, stringClipboard);
-        	TextBoxInput.SelectionStart = intBack + stringClipboard.Length;
-        	TextBoxInput.Focus();
-        }
         //-------------------------------------------------------------------------------
         private void TextBoxInput_TextChanged(object sender, EventArgs e)
         {
@@ -226,23 +218,6 @@ namespace ArdeshirV.Applications.QrCodeGeneratorWithLogo
         	}
         }
         //-------------------------------------------------------------------------------
-        private void ButtonSaveAsSVG_Click(object sender, EventArgs e)
-        {
-        	var save = new SaveFileDialog();
-        	save.AddExtension = true;
-        	save.DefaultExt = "*.svg";
-        	save.Filter = "SVG (*.svg)|*.svg";
-        	save.Title = "Save Qr Code as SVG Image";        	
-        	try {
-        		if(save.ShowDialog(this) == DialogResult.OK) {
-        			System.IO.File.WriteAllText(save.FileName, qr.SVG);
-	                EnableSaveAbility(true);
-        		}
-        	} catch(Exception exp) {
-        		HandleException(exp);
-        	}
-        }
-        //-------------------------------------------------------------------------------
         private void ButtonAbout_Click(object sender, EventArgs e)
         {
 			string stringAssemblyProductName = Application.ProductName;
@@ -364,11 +339,9 @@ Download Reference: https://freeicons.io/user-interface-icons-7/qr-code-icon-372
 	        	ComboBoxDefault.Images = imgList;
 	        	ComboBoxDefault.SelectedIndex = ComboBoxDefault.Items.IndexOf(qr.DefaultLogo);
 	            ComboBoxDefault.ResumeLayout();
-        	} catch {
-        		const string stringTemp = "Failed to retrieve \"{0}\" " +
-        			"with GlobalResouces.CurrencyLogos.GetItem(...) " +
-        			"in FormMain.UpdateComboBoxDefaultValues";
-        		throw new Exception(string.Format(stringTemp, i));
+        	} catch(Exception exp) {
+        		throw new Exception(string.Format(
+        			"Failed to retrieve \"{0}\" in FormMain.UpdateComboBoxDefaultValues", i), exp);
         	}
         }
         //-------------------------------------------------------------------------------
@@ -390,7 +363,6 @@ Download Reference: https://freeicons.io/user-interface-icons-7/qr-code-icon-372
             try {
         		if(TextBoxInput.Text.Length <= intMaxTextLength) {
 	                qr.Text = TextBoxInput.Text;
-	                Application.DoEvents();
 	                EnableSaveAbility(TextBoxInput.Text.Length > 0);
         		} else {
         			qr.Text = TextBoxInput.Text =
@@ -421,15 +393,17 @@ Download Reference: https://freeicons.io/user-interface-icons-7/qr-code-icon-372
         private void EnableSaveAbility(bool boolIsEnable)
         {
         	//saveAsImageToolStripMenuItem.Enabled =
-            ButtonSave.Enabled = /*ButtonSaveAsSVG.Enabled =*/ boolIsEnable;
+            ButtonSave.Enabled = boolIsEnable;
         }
         //-------------------------------------------------------------------------------
         private void UpdateOutput(Image img)
         {
         	try {
-            	PictureBoxOutput.Image = img;
-                EnableSaveAbility(true);
-            	Application.DoEvents();
+                Image old = PictureBoxOutput.Image;
+                PictureBoxOutput.Image = img;
+                if(old != null)
+                    old.Dispose();
+                EnableSaveAbility(TextBoxInput.Text.Length > 0);
         	} catch(Exception exp) {
         		HandleException(exp);
         	}
